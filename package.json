@@ -1,0 +1,34 @@
+{
+  "name": "gb-diplome2store",
+  "version": "0.1.0",
+  "description": "Initial Node.js service scaffold for the GB Diplome2Store application.",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "lint": "echo \"No linter configured yet\"",
+    "test": "node --test",
+    "seed": "node src/db/seed.js"
+  },
+  "keywords": [
+    "ecommerce",
+    "store",
+    "express",
+    "node"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "sequelize": "^6.37.7",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.3"
+  }
+}

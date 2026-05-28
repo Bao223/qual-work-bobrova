@@ -1,0 +1,53 @@
+﻿<%
+  const primaryImage = product.images?.[0];
+  const variant = product.variants?.[0];
+  const currentPrice = variant?.discountPrice ?? variant?.price ?? 0;
+  const oldPrice = variant?.discountPrice ? variant?.price : null;
+  const specs = (product.specifications ?? []).slice(0, 3);
+%>
+<article class="product-card">
+  <img
+    class="product-card__image"
+    src="<%= primaryImage?.url ?? 'https://via.placeholder.com/240x180.png?text=Cyberstore' %>"
+    alt="<%= primaryImage?.alt ?? product.name %>"
+    loading="lazy"
+  />
+  <p class="product-card__brand"><%= product.brand?.name ?? 'Невідомий бренд' %></p>
+  <h3 class="product-card__title"><%= product.name %></h3>
+  <div class="product-card__price">
+    <span class="product-card__price-current"><%= Number(currentPrice).toLocaleString('uk-UA') %> ₴</span>
+    <% if (oldPrice) { %>
+      <span class="product-card__price-old"><%= Number(oldPrice).toLocaleString('uk-UA') %> ₴</span>
+    <% } %>
+  </div>
+  <div class="product-card__rating" aria-label="Рейтинг <%= Number(product.avgRating ?? 0).toFixed(1) %> з 5">
+    <span class="product-card__rating-label">Рейтинг:</span>
+    <span class="product-card__rating-value"><%= Number(product.avgRating ?? 0).toFixed(1) %></span>
+    <span class="product-card__rating-count">(<%= product.reviews?.length ?? 0 %>)</span>
+  </div>
+  <ul class="product-card__specs">
+    <% specs.forEach((spec) => { %>
+      <li><%= spec.value %></li>
+    <% }) %>
+  </ul>
+  <div class="product-card__actions">
+    <a class="product-card__link" href="/catalog/product/<%= product.slug ?? product.id %>">Детальніше</a>
+    <% if (variant?.id) { %>
+      <form method="post" action="/profile/basket/items">
+        <input type="hidden" name="variantId" value="<%= variant.id %>" />
+        <input type="hidden" name="quantity" value="1" />
+        <input type="hidden" name="redirectTo" value="/" />
+        <button class="product-card__favorite product-card__icon-action" type="submit" title="До кошика" aria-label="До кошика">
+          <img src="/img/to-basket.png" alt="" />
+        </button>
+      </form>
+    <% } %>
+    <form method="post" action="/profile/wishlist/items">
+      <input type="hidden" name="productId" value="<%= product.id %>" />
+      <input type="hidden" name="redirectTo" value="/" />
+      <button class="product-card__favorite product-card__icon-action" type="submit" title="Додати в обране" aria-label="Додати в обране">
+        <img src="/img/add-favorite.png" alt="" />
+      </button>
+    </form>
+  </div>
+</article>

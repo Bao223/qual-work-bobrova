@@ -1,0 +1,123 @@
+﻿<%
+  const config = headerConfig ?? {};
+  const primaryNav = Array.isArray(config.primaryNav) ? config.primaryNav : [];
+  const primaryNavLabel = config.primaryNavLabel ?? 'Р“РѕР»РѕРІРЅР° РЅР°РІС–РіР°С†С–СЏ';
+  const primaryNavId = config.primaryNavId ?? null;
+  const actions = Array.isArray(config.actions) ? config.actions : [];
+  const search = config.search ?? null;
+  const secondaryNav = Array.isArray(config.secondaryNav) ? config.secondaryNav : [];
+  const secondaryNavLabel = config.secondaryNavLabel ?? 'Р РѕР·РґС–Р»Рё РєР°С‚Р°Р»РѕРіСѓ';
+  const secondaryNavId = config.secondaryNavId ?? null;
+  const hasPrimaryNav = primaryNav.length > 0;
+  const hasSecondaryNav = secondaryNav.length > 0;
+%>
+<header class="site-header">
+  <div class="site-header__inner">
+    <div class="header-top">
+      <div class="header-top__left">
+        <a class="brand" href="/" aria-label="Cyberstore">
+          <span class="brand__logo">Cyberstore</span>
+        </a>
+      </div>
+      <% if (search) {
+          const searchPlaceholder = search.placeholder ?? 'Р—РЅР°Р№С‚Рё';
+          const searchAriaLabel = search.ariaLabel ?? 'РџРѕС€СѓРє С‚РѕРІР°СЂС–РІ';
+          const searchButtonLabel = search.buttonLabel ?? 'РџРѕС€СѓРє';
+      %>
+        <div class="header-top__center">
+          <form class="search" role="search">
+            <input class="search__input" type="search" placeholder="<%= searchPlaceholder %>" aria-label="<%= searchAriaLabel %>" />
+            <button class="search__button" type="submit" aria-label="<%= searchButtonLabel %>">
+              <span class="search__button-label"><%= searchButtonLabel %></span>
+            </button>
+          </form>
+        </div>
+      <% } %>
+      <div class="header-top__utilities header-top__right">
+        <% if (actions.length) { %>
+          <div class="header-actions">
+            <% actions.forEach((action) => {
+              const variant = action.variant ?? 'light';
+              const type = action.type ?? 'button';
+              const isLink = Boolean(action.href);
+              const showLabel = action.showLabel !== false;
+              const ariaLabel = action.ariaLabel ?? action.label;
+              const attributes = [];
+
+              if (action.id) {
+                attributes.push(`id="${action.id}"`);
+              }
+
+              if (action.target) {
+                attributes.push(`target="${action.target}"`);
+              }
+
+              if (action.rel) {
+                attributes.push(`rel="${action.rel}"`);
+              }
+
+              if (action.title) {
+                attributes.push(`title="${action.title}"`);
+              }
+
+              if (!showLabel || (action.ariaLabel && action.ariaLabel !== action.label)) {
+                attributes.push(`aria-label="${ariaLabel}"`);
+              }
+
+              const attributeString = attributes.length ? ` ${attributes.join(' ')}` : '';
+          %>
+            <% if (isLink) { %>
+              <a class="btn btn--<%= variant %>" href="<%= action.href %>"<%- attributeString %>>
+                <span class="btn__content">
+                  <% if (showLabel) { %>
+                    <span class="btn__label"><%= action.label %></span>
+                  <% } else { %>
+                    <span class="sr-only"><%= ariaLabel %></span>
+                  <% } %>
+                </span>
+              </a>
+            <% } else { %>
+              <button class="btn btn--<%= variant %>" type="<%= type %>"<%- attributeString %>>
+                <span class="btn__content">
+                  <% if (showLabel) { %>
+                    <span class="btn__label"><%= action.label %></span>
+                  <% } else { %>
+                    <span class="sr-only"><%= ariaLabel %></span>
+                  <% } %>
+                </span>
+              </button>
+            <% } %>
+          <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <% if (hasPrimaryNav || hasSecondaryNav) { %>
+      <div class="header-bottom">
+        <% if (hasPrimaryNav) { %>
+          <nav class="header-bottom__nav" aria-label="<%= primaryNavLabel %>">
+            <ul class="secondary-nav"<%= primaryNavId ? ` id="${primaryNavId}"` : '' %>>
+              <% primaryNav.forEach((item) => { %>
+                <li class="secondary-nav__item">
+                  <a class="secondary-nav__link<%= item.isActive ? ' is-active' : '' %>" href="<%= item.href %>"><%= item.label %></a>
+                </li>
+              <% }); %>
+              <% secondaryNav.forEach((item) => {
+                  const label = (typeof item === 'string' || typeof item === 'number') ? item : item?.label;
+                  const href = (item && typeof item === 'object') ? item.href : null;
+              %>
+              <li class="secondary-nav__item">
+                  <% if (href) { %>
+                      <a class="secondary-nav__link" href="<%= href %>"><%= label %></a>
+                  <% } else { %>
+                      <span class="secondary-nav__text"><%= label %></span>
+                  <% } %>
+              </li>
+              <% }); %>
+            </ul>
+          </nav>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</header>

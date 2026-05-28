@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalnia:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+
+    <div class="page-wrapper">
+      <div class="catalog-layout">
+        <aside class="catalog-sidebar" aria-label="Категорії каталогу">
+          <div class="catalog-sidebar__header">
+            <p class="catalog-sidebar__title">Категорії</p>
+            <p class="catalog-sidebar__subtitle">Оберіть напрямок покупок</p>
+          </div>
+          <ul class="catalog-menu__list" id="catalog-list"></ul>
+        </aside>
+        <main class="catalog-main">
+        <section class="hero" id="catalog">
+          <div class="hero__text">
+            <p class="hero__subtitle">Смартфони</p>
+            <h1 class="hero__title">Оберіть свій новий гаджет</h1>
+            <button class="btn btn--primary" type="button">
+              <span class="btn__content">
+                <span class="btn__label" onclick="window.location.href='https://www.youtube.com/watch?v=dQw4w9WgXcQ'">Переглянути</span>
+              </span>
+            </button>
+          </div>
+          <div class="hero__gallery" id="hero-gallery" aria-live="polite"></div>
+        </section>
+
+        <section class="filters" aria-labelledby="filters-title">
+          <h2 id="filters-title" class="section-title">Сортування</h2>
+          <div class="filters__controls">
+            <label class="filters__control">
+              <span>За ціною</span>
+              <select id="filter-price">
+                <option value="">Усі</option>
+                <option value="asc">Спочатку дешевші</option>
+                <option value="desc">Спочатку дорожчі</option>
+              </select>
+            </label>
+            <label class="filters__control">
+              <span>За рейтингом</span>
+              <select id="filter-rating">
+                <option value="">Усі</option>
+                <option value="4">Спочатку від 4★</option>
+                <option value="4.5">Спочатку від 4.5★</option>
+              </select>
+            </label>
+            <label class="filters__control">
+              <span>За роком випуску</span>
+              <select id="filter-release">
+                <option value="">Усі</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="product-section" aria-labelledby="product-section-title">
+          <div class="product-section__heading">
+            <h2 id="product-section-title" class="section-title">Популярні</h2>
+            <span class="product-section__count" id="product-count"></span>
+          </div>
+          <div class="product-grid" id="product-grid" aria-live="polite">
+            <% if (Array.isArray(products) && products.length) { %>
+              <% products.forEach((product) => { %>
+                <%- include('partials/product-card', { product }) %>
+              <% }) %>
+            <% } %>
+          </div>
+          <p class="empty-state" id="product-empty" hidden>Товари ще не завантажені. Спробуйте пізніше.</p>
+        </section>
+        </main>
+        <aside class="recommendation-sidebar" aria-labelledby="recommendation-title">
+          <section class="product-section recommendation-section">
+            <div class="product-section__heading">
+              <h2 id="recommendation-title" class="section-title">Розумні рекомендації</h2>
+              <span class="product-section__count"><%= recommendations?.strategy === 'purchase-history' ? 'за покупками' : 'популярні' %></span>
+            </div>
+            <p class="recommendation-section__reason"><%= recommendations?.reason ?? 'Панель рекомендацій підбирає релевантні товари для покупця.' %></p>
+            <div class="product-grid product-grid--compact recommendation-grid">
+              <% if (recommendations?.products?.length) { %>
+                <% recommendations.products.slice(0, 3).forEach((product) => { %>
+                  <%- include('partials/product-card', { product }) %>
+                <% }) %>
+              <% } else { %>
+                <p class="empty-state">Рекомендації буде сформовано після появи товарів у каталозі.</p>
+              <% } %>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <%- include('partials/footer', { footerConfig }) %>
+    </div>
+
+    <script src="/scripts.js" type="module"></script>
+  </body>
+</html>

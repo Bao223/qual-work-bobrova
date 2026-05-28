@@ -1,0 +1,34 @@
+﻿<%
+  const config = footerConfig ?? {};
+  const footerId = config.id ?? null;
+  const supportColumnId = config.supportColumnId ?? null;
+%>
+<footer class="site-footer"<%= footerId ? ` id=${footerId}` : '' %>>
+  <div class="site-footer__inner">
+    <div class="footer__column">
+      <span class="brand__logo brand__logo--footer">Cyberstore</span>
+      <img class="brand__payment" src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png" alt="Visa" />
+      <p class="footer__copyright">© Інтернет-магазин Cyberstore, 2023</p>
+    </div>
+    <div class="footer__column">
+      <h2 class="footer__title">Допомога</h2>
+      <ul class="footer__list">
+        <li>Доставка</li>
+        <li>Оплата</li>
+        <li>Повернення</li>
+        <li>Гарантія</li>
+        <li>Контакти</li>
+      </ul>
+    </div>
+    <div class="footer__column"<%= supportColumnId ? ` id="${supportColumnId}"` : '' %>>
+      <h2 class="footer__title">Служба підтримки</h2>
+      <ul class="footer__list">
+        <li>Контактний телефон</li>
+        <li><a href="tel:0800110011">0 800 11 00 11</a></li>
+        <li>Пн-Нд: 10:00-22:00</li>
+        <li>Електронна пошта</li>
+        <li><a href="mailto:cyberstore@gmail.com">Cyberstore@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalnia:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+
+    <div class="page-wrapper profile-page">
+      <main class="profile-main" aria-labelledby="profile-title">
+        <section class="profile-card" role="region" aria-labelledby="profile-title">
+          <div class="profile-card__header">
+            <h1 id="profile-title" class="profile-card__title">Особистий кабінет</h1>
+            <p class="profile-card__subtitle">Ваші контактні дані та налаштування облікового запису.</p>
+          </div>
+          <% if (message) { %>
+            <p class="message message--success"><%= message %></p>
+          <% } %>
+          <% if (error) { %>
+            <p class="message message--error"><%= error %></p>
+          <% } %>
+          <dl class="profile-card__details">
+            <div class="profile-card__detail">
+              <dt>Електронна пошта</dt>
+              <dd><%= profile.email %></dd>
+            </div>
+          </dl>
+          <form class="profile-card__actions" method="post" action="/auth/logout">
+            <button class="btn btn--primary" type="submit">
+              <span class="btn__content">
+                <span class="btn__label">Вийти з акаунту</span>
+              </span>
+            </button>
+          </form>
+        </section>
+
+        <section class="profile-card profile-card--wide" id="basket" aria-labelledby="basket-title">
+          <div class="profile-card__header">
+            <h2 id="basket-title" class="profile-card__title">Кошик</h2>
+            <p class="profile-card__subtitle">Товари, які покупець готує до оформлення.</p>
+          </div>
+          <% if (basket?.items?.length) { %>
+            <div class="profile-list">
+              <% basket.items.forEach((item) => { %>
+                <div class="profile-list__row">
+                  <div>
+                    <strong><%= item.productVariant?.product?.name ?? item.name %></strong>
+                    <p><%= item.quantity %> шт. × <%= Number(item.unitPrice ?? 0).toLocaleString('uk-UA') %> ₴</p>
+                  </div>
+                  <form method="post" action="/profile/basket/items/<%= item.id %>/delete">
+                    <button class="btn btn--light product-card__icon-action" type="submit" title="Видалити з кошика" aria-label="Видалити з кошика">
+                      <img src="/img/delete.png" alt="" />
+                    </button>
+                  </form>
+                </div>
+              <% }) %>
+            </div>
+            <p class="profile-total">Разом: <strong><%= Number(basket.total ?? 0).toLocaleString('uk-UA') %> ₴</strong></p>
+            <form class="checkout-form" method="post" action="/profile/checkout">
+              <div class="form-grid">
+                <label>
+                  <span>Спосіб доставки</span>
+                  <select name="deliveryMethodId" required>
+                    <% deliveryMethods.forEach((method) => { %>
+                      <option value="<%= method.id %>"><%= method.name %> — <%= Number(method.basePrice ?? 0).toLocaleString('uk-UA') %> ₴</option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label>
+                  <span>Спосіб оплати</span>
+                  <select name="paymentMethodId" required>
+                    <% paymentMethods.forEach((method) => { %>
+                      <option value="<%= method.id %>"><%= method.name %></option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label>
+                  <span>Місто</span>
+                  <input type="text" name="city" required placeholder="Київ" />
+                </label>
+                <label>
+                  <span>Вулиця та будинок</span>
+                  <input type="text" name="street" required placeholder="вул. Хрещатик, 1" />
+                </label>
+                <label>
+                  <span>Область</span>
+                  <input type="text" name="region" placeholder="Київська" />
+                </label>
+                <label>
+                  <span>Індекс</span>
+                  <input type="text" name="postalCode" placeholder="01001" />
+                </label>
+              </div>
+              <button class="btn btn--primary" type="submit">Оформити замовлення</button>
+            </form>
+          <% } else { %>
+            <p>Кошик порожній. Додайте товар із каталогу або сторінки товару.</p>
+          <% } %>
+        </section>
+
+        <section class="profile-card profile-card--wide" aria-labelledby="orders-title">
+          <div class="profile-card__header">
+            <h2 id="orders-title" class="profile-card__title">Замовлення</h2>
+            <p class="profile-card__subtitle">Історія оформлених покупок використовується для рекомендацій.</p>
+          </div>
+          <% if (orders?.length) { %>
+            <div class="profile-list">
+              <% orders.forEach((order) => { %>
+                <div class="profile-list__row">
+                  <div>
+                    <strong>Замовлення <%= order.id.slice(0, 8) %></strong>
+                    <p>Статус: <%= order.status %>; сума: <%= Number(order.grandTotal ?? 0).toLocaleString('uk-UA') %> ₴</p>
+                    <p>
+                      Доставка: <%= order.shipment?.deliveryMethod?.name ?? 'не вказано' %>;
+                      трекінг: <%= order.shipment?.trackingNumber ?? 'очікує формування' %>;
+                      адреса: <%= order.deliveryAddress ? `${order.deliveryAddress.city}, ${order.deliveryAddress.street}` : 'не вказано' %>
+                    </p>
+                    <p>
+                      Оплата: <%= order.paymentMethod?.name ?? 'не вказано' %>;
+                      статус транзакції: <%= order.transactions?.[0]?.status ?? 'не створено' %>
+                    </p>
+                  </div>
+                  <span><%= order.items?.length ?? 0 %> позицій</span>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p>Замовлень ще немає. Після оформлення першої покупки система зможе показувати персональні пропозиції.</p>
+          <% } %>
+        </section>
+
+        <section class="profile-card profile-card--wide" aria-labelledby="profile-recommendations-title">
+          <div class="profile-card__header">
+            <h2 id="profile-recommendations-title" class="profile-card__title">Рекомендації</h2>
+            <p class="profile-card__subtitle"><%= recommendations?.reason ?? 'Панель рекомендацій підбирає товари для покупця.' %></p>
+          </div>
+          <div class="product-grid product-grid--compact">
+            <% if (recommendations?.products?.length) { %>
+              <% recommendations.products.forEach((product) => { %>
+                <%- include('partials/product-card', { product }) %>
+              <% }) %>
+            <% } else { %>
+              <p>Рекомендації буде сформовано після наповнення каталогу.</p>
+            <% } %>
+          </div>
+        </section>
+      </main>
+
+      <%- include('partials/footer', { footerConfig }) %>
+    </div>
+  </body>
+</html>

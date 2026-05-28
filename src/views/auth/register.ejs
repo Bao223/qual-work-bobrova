@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalnia:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+
+    <div class="page-wrapper auth-page">
+      <main class="auth-main" aria-labelledby="register-title">
+        <section class="auth-card" role="region" aria-labelledby="register-title">
+          <div class="auth-card__header">
+            <h1 id="register-title" class="auth-card__title">Реєстрація нового користувача</h1>
+            <p class="auth-card__subtitle">Створіть акаунт, щоб отримувати персональні пропозиції та швидше оформлювати замовлення.</p>
+          </div>
+          <% if (error) { %>
+            <div class="message message--error"><%= error %></div>
+          <% } %>
+          <form class="auth-form" method="post" action="/auth/register">
+            <label class="auth-form__field">
+              <span class="auth-form__label">Електронна пошта</span>
+              <input class="auth-form__input" type="email" name="email" value="<%- email || '' %>" placeholder="Введіть електронну пошту" required />
+            </label>
+            <label class="auth-form__field">
+              <span class="auth-form__label">Пароль</span>
+              <input class="auth-form__input" type="password" name="password" placeholder="Введіть пароль" required />
+            </label>
+            <button class="btn btn--primary auth-form__submit" type="submit">Зареєструватися</button>
+            <p class="auth-form__hint">
+              Вже маєте обліковий запис?
+              <a href="/auth/login">Увійти</a>
+            </p>
+          </form>
+        </section>
+      </main>
+
+      <%- include('../partials/footer', { footerConfig }) %>
+    </div>
+  </body>
+</html>

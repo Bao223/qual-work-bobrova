@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background: #111827;
+        color: #f9fafb;
+        min-height: 100vh;
+        margin: 0;
+      }
+      .error-layout {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .error-main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px 64px;
+      }
+      .error-card {
+        text-align: center;
+        padding: 3rem 2.5rem;
+        background: rgba(17, 24, 39, 0.85);
+        border-radius: 12px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.45);
+        max-width: 420px;
+      }
+      .error-card h1 {
+        margin-top: 0;
+        font-size: 3rem;
+      }
+      .error-card p {
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+      .error-card a {
+        color: #60a5fa;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="error-layout">
+      <%- include('partials/header', { headerConfig }) %>
+      <main class="error-main">
+        <div class="error-card">
+          <h1>403</h1>
+          <p>РЈ РІР°СЃ РЅРµРјР°С” РїСЂР°РІ РґР»СЏ РїРµСЂРµРіР»СЏРґСѓ С†С–С”С— СЃС‚РѕСЂС–РЅРєРё.</p>
+          <p><a href="/">РџРѕРІРµСЂРЅСѓС‚РёСЃСЏ РЅР° РіРѕР»РѕРІРЅСѓ</a></p>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

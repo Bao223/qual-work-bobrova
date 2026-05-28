@@ -1,0 +1,1005 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+      }
+      .admin-wrapper {
+        width: min(1680px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 2rem;
+      }
+      h1,
+      h2 {
+        margin-top: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2rem;
+        background: #fff;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      .order-table .order-number {
+        width: 12%;
+        min-width: 120px;
+      }
+      .order-table .order-info {
+        width: 30%;
+        min-width: 260px;
+      }
+      .order-table .order-status {
+        width: 18%;
+        min-width: 180px;
+      }
+      .order-meta {
+        display: grid;
+        gap: 0.35rem;
+        margin: 0;
+      }
+      .order-meta div {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 0.5rem;
+      }
+      .order-meta dt {
+        color: #64748b;
+        font-weight: 700;
+      }
+      .order-meta dd {
+        margin: 0;
+      }
+      th,
+      td {
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        vertical-align: middle;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        justify-content: center;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .message {
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+      }
+      .message--success {
+        background: #e6f4ea;
+        color: #0f5132;
+        border: 1px solid #badbcc;
+      }
+      .message--error {
+        background: #fce8e6;
+        color: #842029;
+        border: 1px solid #f5c2c7;
+      }
+      .message--info {
+        background: #dbeafe;
+        color: #1e3a8a;
+        border: 1px solid #bfdbfe;
+      }
+      .btn svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .btn--primary {
+        background: #1d4ed8;
+        color: #fff;
+      }
+      .btn--danger {
+        background: #dc2626;
+        color: #fff;
+      }
+      .btn--ghost {
+        background: transparent;
+        color: #1f2937;
+        border: 1px solid #9ca3af;
+      }
+      .btn--ghost:hover,
+      .btn--ghost:focus {
+        background: #f3f4f6;
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0.45rem;
+      }
+      .icon-btn img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .section-card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+      .section-card h2 {
+        margin-bottom: 1rem;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.75rem;
+      }
+      .form-grid label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.9rem;
+      }
+      .form-grid label span {
+        font-weight: 600;
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .category-table thead,
+      .product-table thead {
+        background: #f9fafb;
+        color: #111827;
+      }
+      .category-row {
+        transition: background 0.2s ease;
+      }
+      .category-row.is-editing {
+        background: #f9fafb;
+      }
+      .category-cell__value {
+        display: inline-flex;
+        font-weight: 500;
+      }
+      .category-cell__editor {
+        display: none;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.85rem;
+      }
+      .category-cell__editor.create-mode {
+        display: flex;
+      }
+      .category-cell__editor select,
+      .category-cell__editor input[type='text'],
+      .category-cell__editor input[type='number'] {
+        padding: 0.45rem 0.6rem;
+        border: 1px solid #cbd5f5;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        width: 100%;
+      }
+      .category-cell__label {
+        color: #6b7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .category-row.is-editing .category-cell__editor {
+        display: flex;
+      }
+      .category-row.is-editing .category-cell__value,
+      .category-row.is-editing .edit-actions .view-mode {
+        display: none;
+      }
+      .category-row.is-editing .edit-actions .edit-mode {
+        display: flex;
+      }
+      .edit-actions .edit-mode {
+        display: none;
+        gap: 0.5rem;
+      }
+      .category-edit-form {
+        display: contents;
+      }
+      .inline-input {
+        width: 100%;
+        padding: 0.45rem 0.6rem;
+        border: 1px solid #cbd5f5;
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .metric-card {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+      }
+      .metric-card strong {
+        display: block;
+        font-size: 1.5rem;
+        margin-top: 0.35rem;
+      }
+      .bar-list {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .bar-list__bar {
+        height: 10px;
+        border-radius: 999px;
+        background: #dbeafe;
+        overflow: hidden;
+      }
+      .bar-list__fill {
+        display: block;
+        height: 100%;
+        background: #1d4ed8;
+      }
+      .admin-modal {
+        width: min(720px, calc(100% - 32px));
+        border: none;
+        border-radius: 10px;
+        padding: 0;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      }
+      .admin-modal::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+      }
+      .admin-modal__inner {
+        padding: 1.5rem;
+      }
+      .admin-modal__header {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+      .spec-grid {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .spec-grid__row {
+        display: grid;
+        grid-template-columns: minmax(140px, 0.8fr) minmax(180px, 1.2fr);
+        gap: 0.75rem;
+      }
+      @media (max-width: 640px) {
+        .spec-grid__row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+    <div class="admin-wrapper">
+      <h1>Панель адміністратора</h1>
+      <% if (currentUser) { %>
+      <p>Ви увійшли як <strong><%= currentUser.email %></strong>.</p>
+      <% } %>
+      <% if (message) { %>
+      <div class="message message--success"><%= message %></div>
+      <% } %>
+      <% if (error) { %>
+      <div class="message message--error"><%= error %></div>
+      <% } %>
+      <% if (bootstrapAdminAccess) { %>
+      <div class="message message--info">
+        <strong>Початковий доступ:</strong> наразі в системі немає адміністраторів, тому ви тимчасово
+        маєте доступ до цієї сторінки. Будь ласка, надайте собі права адміністратора у таблиці
+        користувачів, щоб закріпити доступ.
+      </div>
+      <% } %>
+
+      <% if (activeTab === 'categories') { %>
+      <section class="section-card">
+        <h2>Категорії</h2>
+        <table class="category-table">
+          <thead>
+            <tr>
+              <th>Назва</th>
+              <th>Slug</th>
+              <th>Батьківська категорія</th>
+              <th>Порядок</th>
+              <th>Відображення</th>
+              <th>Редагувати</th>
+              <th>Видалити</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <form method="post" action="/admin/categories" class="category-edit-form">
+                <td><input class="inline-input" type="text" name="name" placeholder="Назва" required /></td>
+                <td><input class="inline-input" type="text" name="slug" placeholder="slug" /></td>
+                <td>
+                  <select class="inline-input" name="parentId">
+                    <option value="">(Без батьківської)</option>
+                    <% categories.forEach(function (category) { %>
+                    <option value="<%= category.id %>"><%= category.name %></option>
+                    <% }) %>
+                  </select>
+                </td>
+                <td><input class="inline-input" type="number" name="sortOrder" value="0" /></td>
+                <td>
+                  <label class="checkbox-row">
+                    <input type="checkbox" name="isVisible" value="true" checked /> Показувати
+                  </label>
+                </td>
+                <td colspan="2">
+                  <button class="btn btn--primary icon-btn" type="submit" aria-label="Додати категорію">
+                    <img src="/img/add.png" alt="" />
+                  </button>
+                </td>
+              </form>
+            </tr>
+            <% if (!categories.length) { %>
+            <tr>
+              <td colspan="7">Категорії ще не створено.</td>
+            </tr>
+            <% } %>
+            <% categories.forEach(function (category) {
+                 const formId = 'category-form-' + category.id;
+            %>
+            <tr class="category-row" data-category-id="<%= category.id %>">
+              <td>
+                <span class="category-cell__value view-mode"><strong><%= category.name %></strong></span>
+                <label class="category-cell__editor edit-mode" for="category-name-<%= category.id %>">
+                  <span class="category-cell__label">Назва</span>
+                  <input
+                    id="category-name-<%= category.id %>"
+                    form="<%= formId %>"
+                    type="text"
+                    name="name"
+                    value="<%- category.name %>"
+                    required
+                  />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= category.slug || '—' %></span>
+                <label class="category-cell__editor edit-mode" for="category-slug-<%= category.id %>">
+                  <span class="category-cell__label">Slug</span>
+                  <input
+                    id="category-slug-<%= category.id %>"
+                    form="<%= formId %>"
+                    type="text"
+                    name="slug"
+                    value="<%- category.slug || '' %>"
+                  />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode">
+                  <%= category.parentId ? parentLookup[category.parentId] || category.parentId : '—' %>
+                </span>
+                <label class="category-cell__editor edit-mode" for="category-parent-<%= category.id %>">
+                  <span class="category-cell__label">Батьківська</span>
+                  <select
+                    id="category-parent-<%= category.id %>"
+                    form="<%= formId %>"
+                    name="parentId"
+                  >
+                    <option value="">(Без батьківської)</option>
+                    <% categories
+                      .filter(function (option) { return option.id !== category.id; })
+                      .forEach(function (option) { %>
+                    <option
+                      value="<%= option.id %>"
+                      <%= category.parentId === option.id ? 'selected' : '' %>
+                    >
+                      <%= option.name %>
+                    </option>
+                    <% }) %>
+                  </select>
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= category.sortOrder %></span>
+                <label class="category-cell__editor edit-mode" for="category-order-<%= category.id %>">
+                  <span class="category-cell__label">Порядок</span>
+                  <input
+                    id="category-order-<%= category.id %>"
+                    form="<%= formId %>"
+                    type="number"
+                    name="sortOrder"
+                    value="<%= category.sortOrder %>"
+                  />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= category.isVisible ? 'Так' : 'Ні' %></span>
+                <div class="category-cell__editor edit-mode">
+                  <input type="hidden" form="<%= formId %>" name="isVisible" value="false" />
+                  <label class="checkbox-row" for="category-visible-<%= category.id %>">
+                    <input
+                      id="category-visible-<%= category.id %>"
+                      form="<%= formId %>"
+                      type="checkbox"
+                      name="isVisible"
+                      value="true"
+                      <%= category.isVisible ? 'checked' : '' %>
+                    />
+                    Показувати
+                  </label>
+                </div>
+              </td>
+              <td>
+                <div class="actions edit-actions">
+                  <button
+                    class="btn btn--ghost icon-btn edit-toggle view-mode"
+                    type="button"
+                    data-target="<%= category.id %>"
+                    aria-label="Редагувати категорію"
+                  >
+                    <img src="/img/edit.png" alt="" />
+                  </button>
+                  <div class="edit-mode">
+                    <button
+                      class="btn btn--primary icon-btn"
+                      type="submit"
+                      form="<%= formId %>"
+                      aria-label="Зберегти категорію"
+                    >
+                      <img src="/img/add.png" alt="" />
+                    </button>
+                    <button
+                      class="btn btn--ghost icon-btn cancel-edit"
+                      type="button"
+                      data-target="<%= category.id %>"
+                      aria-label="Скасувати редагування категорії"
+                    >
+                      <img src="/img/delete.png" alt="" />
+                    </button>
+                  </div>
+                </div>
+                <form
+                  id="<%= formId %>"
+                  method="post"
+                  action="/admin/categories/<%= category.id %>/update"
+                  class="category-edit-form"
+                >
+                  <input type="hidden" name="categoryId" value="<%= category.id %>" />
+                </form>
+              </td>
+              <td>
+                <form
+                  method="post"
+                  action="/admin/categories/<%= category.id %>/delete"
+                  onsubmit="return confirm('Видалити категорію <%= category.name %>?');"
+                >
+                  <button class="btn btn--danger icon-btn" type="submit" aria-label="Видалити категорію">
+                    <img src="/img/delete.png" alt="" />
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </section>
+      <% } %>
+
+      <% if (activeTab === 'products') { %>
+      <section class="section-card">
+        <h2>Товари</h2>
+        <div class="table-scroll">
+        <table class="product-table category-table">
+          <thead>
+            <tr>
+              <th>Назва</th>
+              <th>Slug</th>
+              <th>Категорія</th>
+              <th>Бренд</th>
+              <th>Ціна</th>
+              <th>Залишок</th>
+              <th>Редагувати</th>
+              <th>Видалити</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <form id="product-create-form" method="post" action="/admin/products" class="category-edit-form"></form>
+              <td>
+                <label class="category-cell__editor create-mode" for="product-create-name">
+                  <span class="category-cell__label">Назва</span>
+                  <input id="product-create-name" class="inline-input" form="product-create-form" type="text" name="name" placeholder="Назва" required />
+                </label>
+                <label class="category-cell__editor create-mode" for="product-create-image">
+                  <span class="category-cell__label">Image URL</span>
+                  <input id="product-create-image" class="inline-input" form="product-create-form" type="text" name="imageUrl" placeholder="https://..." />
+                </label>
+                <input form="product-create-form" type="hidden" name="description" value="" />
+              </td>
+              <td><input class="inline-input" form="product-create-form" type="text" name="slug" placeholder="slug" required /></td>
+              <td>
+                <select class="inline-input" form="product-create-form" name="categoryId" required>
+                  <option value="">Оберіть категорію</option>
+                  <% categories.forEach(function (category) { %>
+                  <option value="<%= category.id %>"><%= category.name %></option>
+                  <% }) %>
+                </select>
+              </td>
+              <td>
+                <select class="inline-input" form="product-create-form" name="brandId" required>
+                  <option value="">Оберіть бренд</option>
+                  <% brands.forEach(function (brand) { %>
+                  <option value="<%= brand.id %>"><%= brand.name %></option>
+                  <% }) %>
+                </select>
+              </td>
+              <td>
+                <label class="category-cell__editor create-mode" for="product-create-price">
+                  <span class="category-cell__label">Ціна</span>
+                  <input id="product-create-price" class="inline-input" form="product-create-form" type="number" name="price" step="0.01" min="0" required />
+                </label>
+                <label class="category-cell__editor create-mode" for="product-create-discount">
+                  <span class="category-cell__label">Знижка</span>
+                  <input id="product-create-discount" class="inline-input" form="product-create-form" type="number" name="discountPrice" step="0.01" min="0" />
+                </label>
+              </td>
+              <td><input class="inline-input" form="product-create-form" type="number" name="stockQty" step="1" min="0" value="0" /></td>
+              <td colspan="2">
+                <button class="btn btn--primary icon-btn" type="submit" form="product-create-form" aria-label="Додати товар">
+                  <img src="/img/add.png" alt="" />
+                </button>
+              </td>
+            </tr>
+            <% if (!products.length) { %>
+            <tr>
+              <td colspan="8">Товари ще не створено.</td>
+            </tr>
+            <% } %>
+            <% products.forEach(function (product) {
+                 const variant = product.variants?.[0];
+                 const image = product.images?.[0];
+                 const formId = 'category-form-' + product.id;
+                 const specRows = product.specifications?.length
+                   ? product.specifications
+                   : [{ key: '', value: '' }, { key: '', value: '' }, { key: '', value: '' }, { key: '', value: '' }];
+            %>
+            <tr class="category-row" data-category-id="<%= product.id %>">
+              <td>
+                <span class="category-cell__value view-mode"><strong><%= product.name %></strong></span>
+                <label class="category-cell__editor edit-mode" for="product-name-<%= product.id %>">
+                  <span class="category-cell__label">Назва</span>
+                  <input id="product-name-<%= product.id %>" form="<%= formId %>" type="text" name="name" value="<%- product.name %>" required />
+                </label>
+                <label class="category-cell__editor edit-mode" for="product-image-<%= product.id %>">
+                  <span class="category-cell__label">Image URL</span>
+                  <input id="product-image-<%= product.id %>" form="<%= formId %>" type="text" name="imageUrl" value="<%- image?.url || '' %>" />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= product.slug || '—' %></span>
+                <label class="category-cell__editor edit-mode" for="product-slug-<%= product.id %>">
+                  <span class="category-cell__label">Slug</span>
+                  <input id="product-slug-<%= product.id %>" form="<%= formId %>" type="text" name="slug" value="<%- product.slug || '' %>" required />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= product.category?.name ?? '—' %></span>
+                <label class="category-cell__editor edit-mode" for="product-category-<%= product.id %>">
+                  <span class="category-cell__label">Категорія</span>
+                  <select id="product-category-<%= product.id %>" form="<%= formId %>" name="categoryId" required>
+                    <% categories.forEach(function (category) { %>
+                    <option value="<%= category.id %>" <%= product.categoryId === category.id ? 'selected' : '' %>><%= category.name %></option>
+                    <% }) %>
+                  </select>
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= product.brand?.name ?? '—' %></span>
+                <label class="category-cell__editor edit-mode" for="product-brand-<%= product.id %>">
+                  <span class="category-cell__label">Бренд</span>
+                  <select id="product-brand-<%= product.id %>" form="<%= formId %>" name="brandId" required>
+                    <% brands.forEach(function (brand) { %>
+                    <option value="<%= brand.id %>" <%= product.brandId === brand.id ? 'selected' : '' %>><%= brand.name %></option>
+                    <% }) %>
+                  </select>
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= Number(variant?.discountPrice ?? variant?.price ?? 0).toLocaleString('uk-UA') %> ₴</span>
+                <label class="category-cell__editor edit-mode" for="product-price-<%= product.id %>">
+                  <span class="category-cell__label">Ціна</span>
+                  <input id="product-price-<%= product.id %>" form="<%= formId %>" type="number" name="price" step="0.01" min="0" value="<%= variant?.price ?? 0 %>" required />
+                </label>
+                <label class="category-cell__editor edit-mode" for="product-discount-<%= product.id %>">
+                  <span class="category-cell__label">Знижка</span>
+                  <input id="product-discount-<%= product.id %>" form="<%= formId %>" type="number" name="discountPrice" step="0.01" min="0" value="<%= variant?.discountPrice ?? '' %>" />
+                </label>
+              </td>
+              <td>
+                <span class="category-cell__value view-mode"><%= variant?.stockQty ?? 0 %></span>
+                <label class="category-cell__editor edit-mode" for="product-stock-<%= product.id %>">
+                  <span class="category-cell__label">Залишок</span>
+                  <input id="product-stock-<%= product.id %>" form="<%= formId %>" type="number" name="stockQty" step="1" min="0" value="<%= variant?.stockQty ?? 0 %>" />
+                </label>
+                <input form="<%= formId %>" type="hidden" name="description" value="<%- product.description || '' %>" />
+              </td>
+              <td>
+                <div class="actions edit-actions">
+                  <button class="btn btn--ghost icon-btn edit-toggle view-mode" type="button" data-target="<%= product.id %>" aria-label="Редагувати товар">
+                    <img src="/img/edit.png" alt="" />
+                  </button>
+                  <button class="btn btn--ghost icon-btn spec-toggle view-mode" type="button" data-modal-target="spec-modal-<%= product.id %>" aria-label="Редагувати характеристики">
+                    <img src="/img/edit.png" alt="" />
+                  </button>
+                  <div class="edit-mode">
+                    <button class="btn btn--primary icon-btn" type="submit" form="<%= formId %>" aria-label="Зберегти товар">
+                      <img src="/img/add.png" alt="" />
+                    </button>
+                    <button class="btn btn--ghost icon-btn cancel-edit" type="button" data-target="<%= product.id %>" aria-label="Скасувати редагування товару">
+                      <img src="/img/delete.png" alt="" />
+                    </button>
+                  </div>
+                </div>
+                <form id="<%= formId %>" method="post" action="/admin/products/<%= product.id %>/update" class="category-edit-form"></form>
+                <dialog class="admin-modal" id="spec-modal-<%= product.id %>">
+                  <div class="admin-modal__inner">
+                    <div class="admin-modal__header">
+                      <h3>Характеристики: <%= product.name %></h3>
+                      <button class="btn btn--ghost icon-btn modal-close" type="button" aria-label="Закрити">
+                        <img src="/img/delete.png" alt="" />
+                      </button>
+                    </div>
+                    <form method="post" action="/admin/products/<%= product.id %>/specifications" class="spec-grid">
+                      <% specRows.forEach(function (spec) { %>
+                      <div class="spec-grid__row">
+                        <input class="inline-input" type="text" name="specKey" value="<%- spec.key || '' %>" placeholder="Назва характеристики" />
+                        <input class="inline-input" type="text" name="specValue" value="<%- spec.value || '' %>" placeholder="Значення" />
+                      </div>
+                      <% }) %>
+                      <div class="actions">
+                        <button class="btn btn--primary icon-btn" type="submit" aria-label="Зберегти характеристики">
+                          <img src="/img/add.png" alt="" />
+                        </button>
+                        <button class="btn btn--ghost icon-btn modal-close" type="button" aria-label="Скасувати">
+                          <img src="/img/delete.png" alt="" />
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </dialog>
+              </td>
+              <td>
+                <form
+                  method="post"
+                  action="/admin/products/<%= product.id %>/delete"
+                  onsubmit="return confirm('Видалити товар <%= product.name %>?');"
+                >
+                  <button class="btn btn--danger icon-btn" type="submit" aria-label="Видалити товар">
+                    <img src="/img/delete.png" alt="" />
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (activeTab === 'orders') { %>
+      <section class="section-card">
+        <h2>Замовлення</h2>
+        <% if (!orders.length) { %>
+        <p>Замовлення ще не створено.</p>
+        <% } else { %>
+        <div class="table-scroll">
+        <table class="order-table">
+          <thead>
+            <tr>
+              <th class="order-number">№</th>
+              <th>Клієнт</th>
+              <th class="order-info">Інформація</th>
+              <th class="order-status">Статус</th>
+              <th>Сума</th>
+              <th>Позиції</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach(function (order) { %>
+            <tr>
+              <td><strong><%= order.id.slice(0, 8) %></strong></td>
+              <td><%= order.user?.email ?? 'Гість' %></td>
+              <td>
+                <dl class="order-meta">
+                  <div>
+                    <dt>Доставка</dt>
+                    <dd><%= order.shipment?.deliveryMethod?.name ?? '—' %></dd>
+                  </div>
+                  <div>
+                    <dt>Трекінг</dt>
+                    <dd><%= order.shipment?.trackingNumber ?? '—' %></dd>
+                  </div>
+                  <div>
+                    <dt>Адреса</dt>
+                    <dd>
+                      <% if (order.deliveryAddress) { %>
+                        <%= [order.deliveryAddress.city, order.deliveryAddress.street, order.deliveryAddress.postalCode].filter(Boolean).join(', ') %>
+                      <% } else { %>
+                        —
+                      <% } %>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Оплата</dt>
+                    <dd><%= order.paymentMethod?.name ?? '—' %>; <%= order.transactions?.[0]?.status ?? '—' %></dd>
+                  </div>
+                </dl>
+              </td>
+              <td>
+                <form method="post" action="/admin/orders/<%= order.id %>/status" class="actions">
+                  <select class="inline-input" name="status">
+                    <% orderStatuses.forEach(function (status) { %>
+                    <option value="<%= status %>" <%= order.status === status ? 'selected' : '' %>><%= status %></option>
+                    <% }) %>
+                  </select>
+                  <button class="btn btn--primary icon-btn" type="submit" aria-label="Оновити статус">
+                    <img src="/img/edit.png" alt="" />
+                  </button>
+                </form>
+              </td>
+              <td><%= Number(order.grandTotal ?? 0).toLocaleString('uk-UA') %> ₴</td>
+              <td><%= order.items?.length ?? 0 %></td>
+              <td>
+                <form method="post" action="/admin/orders/<%= order.id %>/delete" onsubmit="return confirm('Видалити замовлення?');">
+                  <button class="btn btn--danger icon-btn" type="submit" aria-label="Видалити замовлення">
+                    <img src="/img/delete.png" alt="" />
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+        <% } %>
+      </section>
+      <% } %>
+
+      <% if (activeTab === 'baskets') { %>
+      <section class="section-card">
+        <h2>Кошики клієнтів</h2>
+        <% if (!baskets.length) { %>
+        <p>Кошики ще не створено.</p>
+        <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Клієнт</th>
+              <th>Позиції</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% baskets.forEach(function (basket) { %>
+            <tr>
+              <td><%= basket.user?.email ?? basket.sessionId ?? 'Гість' %></td>
+              <td>
+                <% if (basket.items?.length) { %>
+                <ul>
+                  <% basket.items.forEach(function (item) { %>
+                  <li>
+                    <%= item.name ?? item.productVariant?.sku ?? 'Товар' %> — <%= item.quantity %> шт.
+                    <form method="post" action="/admin/baskets/items/<%= item.id %>/delete" style="display:inline;">
+                      <button class="btn btn--ghost icon-btn" type="submit" aria-label="Прибрати позицію з кошика">
+                        <img src="/img/delete.png" alt="" />
+                      </button>
+                    </form>
+                  </li>
+                  <% }) %>
+                </ul>
+                <% } else { %>
+                Порожній
+                <% } %>
+              </td>
+              <td><%= basket.items?.length ?? 0 %> позицій</td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </section>
+      <% } %>
+
+      <% if (activeTab === 'analytics') { %>
+      <section class="section-card">
+        <h2>Аналітика сайту</h2>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <span>Замовлення</span>
+            <strong><%= analytics.totals.orders %></strong>
+          </div>
+          <div class="metric-card">
+            <span>Виручка</span>
+            <strong><%= Number(analytics.totals.revenue ?? 0).toLocaleString('uk-UA') %> ₴</strong>
+          </div>
+          <div class="metric-card">
+            <span>Середній чек</span>
+            <strong><%= Number(analytics.totals.averageOrderValue ?? 0).toLocaleString('uk-UA') %> ₴</strong>
+          </div>
+          <div class="metric-card">
+            <span>Конверсія</span>
+            <strong><%= Number(analytics.totals.conversionRate ?? 0).toFixed(1) %>%</strong>
+          </div>
+        </div>
+
+        <h3>Товари, які найчастіше купують</h3>
+        <% if (analytics.purchasedProducts.length) { %>
+        <div class="bar-list">
+          <% analytics.purchasedProducts.forEach(function (item) { %>
+          <div>
+            <strong><%= item.product.name %></strong>
+            <span> — <%= item.quantity %> шт., <%= Number(item.revenue ?? 0).toLocaleString('uk-UA') %> ₴</span>
+            <div class="bar-list__bar"><span class="bar-list__fill" style="width:<%= item.percent %>%"></span></div>
+          </div>
+          <% }) %>
+        </div>
+        <% } else { %>
+        <p>Дані про покупки зʼявляться після оформлення замовлень.</p>
+        <% } %>
+
+        <h3>Товари, які найчастіше переглядають</h3>
+        <% if (analytics.viewedProducts.length) { %>
+        <div class="bar-list">
+          <% analytics.viewedProducts.forEach(function (item) { %>
+          <div>
+            <strong><%= item.product.name %></strong>
+            <span> — <%= item.views %> переглядів</span>
+            <div class="bar-list__bar"><span class="bar-list__fill" style="width:<%= item.percent %>%"></span></div>
+          </div>
+          <% }) %>
+        </div>
+        <% } else { %>
+        <p>Дані про перегляди накопичуються після відкриття сторінок товарів.</p>
+        <% } %>
+      </section>
+      <% } %>
+
+      <% if (activeTab === 'users') { %>
+      <section class="section-card">
+        <h2>Користувачі</h2>
+        <% if (!users.length) { %>
+        <p>Користувачів ще не зареєстровано.</p>
+        <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Ролі</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(function (user) { const isAdmin = user.roles.includes('admin'); %>
+            <tr>
+              <td><%= user.email %></td>
+              <td><%= user.roles.length ? user.roles.join(', ') : '—' %></td>
+              <td>
+                <div class="actions">
+                  <% if (!isAdmin) { %>
+                  <form method="post" action="/admin/users/<%= user.id %>/grant-admin">
+                    <button class="btn btn--primary icon-btn" type="submit" aria-label="Надати права адміністратора">
+                      <img src="/img/add.png" alt="" />
+                    </button>
+                  </form>
+                  <% } else { %>
+                  <form method="post" action="/admin/users/<%= user.id %>/revoke-admin">
+                    <button class="btn btn--danger icon-btn" type="submit" aria-label="Забрати права адміністратора">
+                      <img src="/img/delete.png" alt="" />
+                    </button>
+                  </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </section>
+      <% } %>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const categoriesTable = document.querySelector('.category-table');
+
+        if (!categoriesTable) {
+          return;
+        }
+
+        const formIdForRow = (row) => 'category-form-' + row.dataset.categoryId;
+
+        const closeRow = (row) => {
+          const form = document.getElementById(formIdForRow(row));
+          form?.reset();
+          row.classList.remove('is-editing');
+        };
+
+        const openRow = (row) => {
+          categoriesTable
+            .querySelectorAll('.category-row.is-editing')
+            .forEach(function (activeRow) {
+              if (activeRow !== row) {
+                closeRow(activeRow);
+              }
+            });
+
+          row.classList.add('is-editing');
+
+          window.requestAnimationFrame(function () {
+            const focusable = row.querySelector(
+              '.edit-mode input:not([type="hidden"]), .edit-mode select'
+            );
+            focusable?.focus();
+          });
+        };
+
+        categoriesTable.addEventListener('click', function (event) {
+          const editTrigger = event.target.closest('.edit-toggle');
+
+          if (editTrigger) {
+            const row = editTrigger.closest('.category-row');
+            if (row) {
+              openRow(row);
+            }
+            return;
+          }
+
+          const cancelTrigger = event.target.closest('.cancel-edit');
+
+          if (cancelTrigger) {
+            const row = cancelTrigger.closest('.category-row');
+            if (row) {
+              closeRow(row);
+            }
+          }
+        });
+
+        document.addEventListener('click', function (event) {
+          const modalTrigger = event.target.closest('.spec-toggle');
+
+          if (modalTrigger) {
+            const modal = document.getElementById(modalTrigger.dataset.modalTarget);
+            modal?.showModal();
+            return;
+          }
+
+          const closeTrigger = event.target.closest('.modal-close');
+          if (closeTrigger) {
+            closeTrigger.closest('dialog')?.close();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

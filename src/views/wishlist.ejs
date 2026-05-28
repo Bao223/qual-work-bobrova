@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+
+    <div class="page-wrapper">
+      <main class="profile-layout">
+        <section class="section-card">
+          <h1>Обране</h1>
+          <% if (message) { %>
+            <div class="message message--success"><%= message %></div>
+          <% } %>
+          <% if (error) { %>
+            <div class="message message--error"><%= error %></div>
+          <% } %>
+          <% if (!wishlist.items?.length) { %>
+            <p>В обраному поки немає товарів.</p>
+            <a class="btn btn--primary" href="/">Перейти до каталогу</a>
+          <% } else { %>
+            <div class="product-grid product-grid--compact">
+              <% wishlist.items.forEach(function (item) { const product = item.product; %>
+                <% if (!product) { return; } %>
+                <article class="product-card">
+                  <img
+                    class="product-card__image"
+                    src="<%= product.images?.[0]?.url ?? 'https://via.placeholder.com/240x180.png?text=Cyberstore' %>"
+                    alt="<%= product.images?.[0]?.alt ?? product.name %>"
+                    loading="lazy"
+                  />
+                  <p class="product-card__brand"><%= product.brand?.name ?? 'Невідомий бренд' %></p>
+                  <h3 class="product-card__title"><%= product.name %></h3>
+                  <div class="product-card__actions">
+                    <a class="product-card__link" href="/catalog/product/<%= product.slug ?? product.id %>">Детальніше</a>
+                    <form method="post" action="/profile/wishlist/items/<%= item.id %>/delete">
+                      <button class="product-card__favorite" type="submit">Прибрати</button>
+                    </form>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('partials/footer', { footerConfig }) %>
+    </div>
+  </body>
+</html>

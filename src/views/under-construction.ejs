@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('partials/header', { headerConfig }) %>
+
+    <div class="page-wrapper">
+      <main class="state-page" aria-labelledby="state-title">
+        <section class="section-card">
+          <h1 id="state-title"><%= title %></h1>
+          <% if (sections?.length) { %>
+            <div class="info-page">
+              <% sections.forEach((section) => { %>
+                <section class="info-page__section">
+                  <h2><%= section.title %></h2>
+                  <% section.paragraphs?.forEach((paragraph) => { %>
+                    <p><%= paragraph %></p>
+                  <% }) %>
+                  <% if (section.listTitle) { %>
+                    <p><strong><%= section.listTitle %></strong></p>
+                  <% } %>
+                  <% if (section.items?.length) { %>
+                    <ul>
+                      <% section.items.forEach((item) => { %>
+                        <li><%= item %></li>
+                      <% }) %>
+                    </ul>
+                  <% } %>
+                </section>
+              <% }) %>
+              <% if (notes?.length) { %>
+                <section class="info-page__section info-page__section--note">
+                  <h2><%= noteTitle || 'Додаткова інформація' %></h2>
+                  <ul>
+                    <% notes.forEach((note) => { %>
+                      <li><%= note %></li>
+                    <% }) %>
+                  </ul>
+                </section>
+              <% } %>
+            </div>
+          <% } else { %>
+            <p><%= message %></p>
+            <a class="btn btn--primary" href="/">Повернутися до каталогу</a>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('partials/footer', { footerConfig }) %>
+    </div>
+  </body>
+</html>
